@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseInput, parseValue } from './parse';
+import { evaluateExpression, parseInput, parseValue } from './parse';
 
 // ─── parseValue ────────────────────────────────────────────────────────────────
 
@@ -43,6 +43,50 @@ describe('parseValue', () => {
     it('zero', () => expect(parseValue('0')).toBeNull());
     it('negativo', () => expect(parseValue('-10')).toBeNull());
     it('só R$', () => expect(parseValue('R$')).toBeNull());
+  });
+});
+
+// ─── evaluateExpression ───────────────────────────────────────────────────────
+
+describe('evaluateExpression', () => {
+  describe('operações básicas', () => {
+    it('soma', () => expect(evaluateExpression('12+5')).toBe(17));
+    it('subtração', () => expect(evaluateExpression('12-5')).toBe(7));
+    it('multiplicação', () => expect(evaluateExpression('12*5')).toBe(60));
+    it('divisão', () => expect(evaluateExpression('12/4')).toBe(3));
+  });
+
+  describe('operador x/X como multiplicação', () => {
+    it('x minúsculo', () => expect(evaluateExpression('12x5')).toBe(60));
+    it('X maiúsculo', () => expect(evaluateExpression('12X5')).toBe(60));
+    it('misto com outros operadores', () => expect(evaluateExpression('2x3+4')).toBe(10));
+  });
+
+  describe('precedência (×÷ antes de +−)', () => {
+    it('soma com multiplicação', () => expect(evaluateExpression('2+3*4')).toBe(14));
+    it('subtração com multiplicação', () => expect(evaluateExpression('10-2*3')).toBe(4));
+    it('divisão com soma', () => expect(evaluateExpression('20/4+1')).toBe(6));
+    it('exemplo do usuário', () => expect(evaluateExpression('12+5.3+92/2')).toBe(63.3));
+  });
+
+  describe('associatividade à esquerda', () => {
+    it('divisões em cadeia', () => expect(evaluateExpression('12/3/2')).toBe(2));
+    it('subtrações em cadeia', () => expect(evaluateExpression('10-3-2')).toBe(5));
+  });
+
+  describe('decimais', () => {
+    it('ponto decimal', () => expect(evaluateExpression('1.5+0.5')).toBe(2));
+    it('vírgula decimal', () => expect(evaluateExpression('1,5+0,5')).toBe(2));
+    it('float precisa arredondar', () => expect(evaluateExpression('0.1+0.2')).toBe(0.3));
+  });
+
+  describe('inválidos', () => {
+    it('expressão vazia', () => expect(evaluateExpression('')).toBeNull());
+    it('operador no final', () => expect(evaluateExpression('12+')).toBeNull());
+    it('operador no início', () => expect(evaluateExpression('+12')).toBeNull());
+    it('operador duplicado', () => expect(evaluateExpression('12++5')).toBeNull());
+    it('divisão por zero', () => expect(evaluateExpression('10/0')).toBeNull());
+    it('número inválido', () => expect(evaluateExpression('12.5.3+1')).toBeNull());
   });
 });
 
@@ -103,10 +147,55 @@ describe('parseInput', () => {
     });
   });
 
+  describe('expressões aritméticas', () => {
+    it('soma simples', () => {
+      expect(parseInput('12+5')).toEqual({ value: 17, description: 'Sem descrição' });
+    });
+    it('soma com descrição antes', () => {
+      expect(parseInput('Mercado 12+5')).toEqual({ value: 17, description: 'Mercado' });
+    });
+    it('soma com descrição depois', () => {
+      expect(parseInput('12+5 Mercado')).toEqual({ value: 17, description: 'Mercado' });
+    });
+    it('espaços em volta dos operadores', () => {
+      expect(parseInput('Mercado 12 + 5')).toEqual({ value: 17, description: 'Mercado' });
+    });
+    it('espaços parciais (do exemplo do usuário)', () => {
+      expect(parseInput('meu gasto 12+5.3+ 92/2')).toEqual({
+        value: 63.3,
+        description: 'meu gasto',
+      });
+    });
+    it('multiplicação com x', () => {
+      expect(parseInput('Café 12x3')).toEqual({ value: 36, description: 'Café' });
+    });
+    it('multiplicação com *', () => {
+      expect(parseInput('Café 12*3')).toEqual({ value: 36, description: 'Café' });
+    });
+    it('divisão com descrição no meio', () => {
+      expect(parseInput('Pizza 50/2 rachada')).toEqual({ value: 25, description: 'Pizza rachada' });
+    });
+    it('precedência preservada', () => {
+      expect(parseInput('Combo 2+3*4')).toEqual({ value: 14, description: 'Combo' });
+    });
+    it('R$ + expressão', () => {
+      expect(parseInput('R$12+5')).toEqual({ value: 17, description: 'Sem descrição' });
+    });
+    it('R$ com espaço + expressão + descrição', () => {
+      expect(parseInput('R$ 12 + 5 Mercado')).toEqual({ value: 17, description: 'Mercado' });
+    });
+    it('vírgula decimal na expressão', () => {
+      expect(parseInput('Combo 1,5+0,5')).toEqual({ value: 2, description: 'Combo' });
+    });
+  });
+
   describe('inválidos', () => {
     it('string vazia', () => expect(parseInput('')).toBeNull());
     it('sem nenhum token numérico', () => expect(parseInput('Mercado alimentação')).toBeNull());
     it('valor zero', () => expect(parseInput('Mercado 0')).toBeNull());
-    it('valor negativo', () => expect(parseInput('Mercado -10')).toBeNull());
+    it('valor negativo (unário)', () => expect(parseInput('Mercado -10')).toBeNull());
+    it('expressão resultando em zero', () => expect(parseInput('Mercado 5-5')).toBeNull());
+    it('expressão resultando negativo', () => expect(parseInput('Mercado 5-10')).toBeNull());
+    it('divisão por zero', () => expect(parseInput('Mercado 10/0')).toBeNull());
   });
 });

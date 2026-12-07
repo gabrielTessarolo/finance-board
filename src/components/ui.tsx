@@ -53,6 +53,37 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
+export function Spinner({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const dim = { sm: 'h-5 w-5', md: 'h-8 w-8', lg: 'h-12 w-12' }[size];
+  return (
+    <svg
+      className={`${dim} animate-spin text-emerald-600`}
+      viewBox="0 0 24 24"
+      fill="none"
+      role="status"
+      aria-label="Carregando"
+    >
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
+      />
+    </svg>
+  );
+}
+
+export function LoadingOverlay({ label }: { label?: string }) {
+  return (
+    <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/60 backdrop-blur-[1px]">
+      <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-md ring-1 ring-slate-900/5">
+        <Spinner size="sm" />
+        {label && <span className="text-sm font-medium text-slate-600">{label}</span>}
+      </div>
+    </div>
+  );
+}
+
 export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

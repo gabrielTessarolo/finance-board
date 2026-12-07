@@ -39,6 +39,25 @@ export function shiftMonth(month: string, delta: number): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+/** Lista inclusiva de meses YYYY-MM entre `from` e `to`. */
+export function monthsInRange(from: string, to: string): string[] {
+  if (from > to) return [];
+  const months: string[] = [];
+  let cur = from;
+  while (cur <= to) {
+    months.push(cur);
+    cur = shiftMonth(cur, 1);
+  }
+  return months;
+}
+
+/** Quantidade de meses (inclusivo) entre `from` e `to`. */
+export function monthSpan(from: string, to: string): number {
+  const [fy, fm] = from.split('-').map(Number);
+  const [ty, tm] = to.split('-').map(Number);
+  return (ty - fy) * 12 + (tm - fm) + 1;
+}
+
 export function formatMonth(month: string): string {
   const [y, m] = month.split('-').map(Number);
   const label = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('pt-BR', {
@@ -47,6 +66,16 @@ export function formatMonth(month: string): string {
     timeZone: 'UTC',
   });
   return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** Formato curto "mmm/YY" em pt-BR (ex.: "jul/26"). */
+export function formatMonthShort(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  const label = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('pt-BR', {
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  return label.replace('.', '') + '/' + String(y).slice(2);
 }
 
 export function formatDate(iso: string): string {

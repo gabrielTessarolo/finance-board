@@ -40,7 +40,8 @@ export async function handleStart(chatId: number, text: string): Promise<string>
     '✅ *Conta conectada com sucesso!*',
     '',
     'Comandos disponíveis:',
-    '/dashboard — resumo do mês atual',
-    '/registrar \\[descrição\\] \\[valor\\] \\[categoria\\] — nova transação',
+    'registrar - Registrar uma nova transação',
+    'gastos_por_classe - Retrospectiva por classe do último semestre',
+    'dashboard - Visão geral dos seus gastos e receitas mensais',
   ].join('\n');
 }

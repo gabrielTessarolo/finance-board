@@ -7,6 +7,10 @@ import {
   handleRegistrarReply,
   showCategories,
 } from '@/lib/telegram/handlers/registrar';
+import {
+  handleGastosPorClasseCallback,
+  showGastosPorClasseCategories,
+} from '@/lib/telegram/handlers/gastos_por_classe';
 
 interface TelegramMessage {
   chat: { id: number };
@@ -28,6 +32,7 @@ const HELP = [
   'Comandos disponíveis:',
   '/dashboard — resumo do mês atual',
   '/registrar — nova transação',
+  '/gastos_por_classe — histograma dos últimos 6 meses por categoria',
 ].join('\n');
 
 const SESSION_EXPIRED =
@@ -59,7 +64,12 @@ export async function POST(req: Request): Promise<Response> {
         return new Response(null, { status: 200 });
       }
 
-      await handleCategoryCallback(chatId, callbackId, data ?? '', session.accessToken);
+      const callbackData = data ?? '';
+      if (callbackData.startsWith('exp:')) {
+        await handleGastosPorClasseCallback(chatId, callbackId, callbackData, session.accessToken);
+      } else {
+        await handleCategoryCallback(chatId, callbackId, callbackData, session.accessToken);
+      }
       return new Response(null, { status: 200 });
     }
 
@@ -98,6 +108,9 @@ export async function POST(req: Request): Promise<Response> {
       reply = await handleDashboard(session.accessToken);
     } else if (text.startsWith('/registrar')) {
       await showCategories(chatId, session.accessToken);
+      return new Response(null, { status: 200 });
+    } else if (text.startsWith('/gastos_por_classe')) {
+      await showGastosPorClasseCategories(chatId, session.accessToken);
       return new Response(null, { status: 200 });
     } else {
       reply = HELP;

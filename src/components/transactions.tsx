@@ -80,9 +80,14 @@ export function Transactions() {
   }, [month, reloadKey]);
 
   async function remove(t: TransactionDto) {
-    if (!window.confirm(`Excluir "${t.description}"?`)) return;
+    const label =
+      t.source === 'installment'
+        ? `Excluir a parcela ${t.installment?.sequence}/${t.installment?.total} de "${t.description}"?`
+        : `Excluir "${t.description}"?`;
+    if (!window.confirm(label)) return;
     try {
-      await api(`/transactions/${t.id}`, { method: 'DELETE' });
+      const path = t.source === 'installment' ? `/installments/items/${t.id}` : `/transactions/${t.id}`;
+      await api(path, { method: 'DELETE' });
       reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao excluir.');
@@ -152,7 +157,17 @@ export function Transactions() {
               return (
                 <tr key={t.id} className="hover:bg-slate-50">
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDate(t.transactionDate)}</td>
-                  <td className="px-4 py-3">{t.description}</td>
+                  <td className="px-4 py-3">
+                    <div>{t.description}</div>
+                    {t.installment && (
+                      <div className="mt-1">
+                        <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                          parcela {t.installment.sequence}/{t.installment.total}
+                          {t.installment.cardName ? ` · ${t.installment.cardName}` : ''}
+                        </span>
+                      </div>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <div>{t.classification?.name}</div>
                     <div className="text-xs text-slate-400">

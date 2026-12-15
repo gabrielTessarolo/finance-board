@@ -43,5 +43,7 @@ export async function handleStart(chatId: number, text: string): Promise<string>
     'registrar - Registrar uma nova transação',
     'gastos_por_classe - Retrospectiva por classe do último semestre',
     'dashboard - Visão geral dos seus gastos e receitas mensais',
+    'meus_cartoes - Ver e cadastrar cartões',
+    'parcelamentos - Ver parcelamentos ativos e criar um novo',
   ].join('\n');
 }

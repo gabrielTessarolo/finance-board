@@ -86,6 +86,66 @@ export const summaryQuerySchema = z.object({
   to: optionalParam(z.iso.date()),
 });
 
+// ---------- cartões ----------
+const cardName = z.string().trim().min(1, 'Informe o nome.').max(60);
+const closingDay = z.coerce.number().int().min(1).max(31);
+
+export const cardCreateSchema = z.object({
+  name: cardName,
+  closingDay,
+});
+
+export const cardUpdateSchema = z
+  .object({
+    name: cardName,
+    closingDay,
+    inactivated: z.boolean(),
+  })
+  .partial()
+  .refine((o) => Object.keys(o).length > 0, 'Informe ao menos um campo.');
+
+// ---------- parcelamentos ----------
+const installmentDescription = z.string().trim().min(1, 'Informe a descrição.').max(255);
+const installmentsCount = z.coerce.number().int().min(1).max(360);
+const installmentValue = value;
+
+export const installmentCreateSchema = z.object({
+  description: installmentDescription,
+  cardId: z.uuid(),
+  classificationId: z.uuid(),
+  installmentsCount,
+  installmentValue,
+  firstInstallmentDate: z.iso.date(),
+});
+
+export const installmentUpdateSchema = z
+  .object({
+    description: installmentDescription,
+    cardId: z.uuid(),
+    classificationId: z.uuid(),
+    installmentsCount,
+    installmentValue,
+    firstInstallmentDate: z.iso.date(),
+  })
+  .partial()
+  .refine((o) => Object.keys(o).length > 0, 'Informe ao menos um campo.');
+
+export const installmentListQuerySchema = z.object({
+  includeCancelled: optionalParam(z.coerce.boolean()),
+  cardId: optionalParam(z.uuid()),
+});
+
+export const installmentItemUpdateSchema = z
+  .object({
+    description: z.string().trim().min(1).max(255),
+    classificationId: z.uuid(),
+    value,
+    transactionDate: z.iso.date(),
+    customData,
+  })
+  .partial()
+  .refine((o) => Object.keys(o).length > 0, 'Informe ao menos um campo.');
+
 // ---------- usuários (admin) ----------
 const userName = z.string().trim().min(1, 'Informe o nome.').max(120);
 const password = z.string().min(8, 'A senha deve ter ao menos 8 caracteres.').max(72);

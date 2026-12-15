@@ -10,6 +10,8 @@ export function Nav({ name, isAdmin }: { name: string; isAdmin: boolean }) {
   const links = [
     { href: '/', label: 'Dashboard' },
     { href: '/transactions', label: 'Transações' },
+    { href: '/installments', label: 'Parcelamentos' },
+    { href: '/cards', label: 'Meus Cartões' },
     { href: '/classes', label: 'Classes' },
     ...(isAdmin ? [{ href: '/admin/users', label: 'Usuários' }] : []),
     { href: '/settings', label: 'Configurações' },

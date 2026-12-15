@@ -1,5 +1,5 @@
 # PROJECT-STATE
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-15_
 
 ## Overview
 **FinanceBoard** — app pessoal de controle financeiro. Usuário registra receitas/despesas classificadas e acompanha via dashboard mensal. Multi-tenant por conta Supabase, com RLS por usuário. Bot do Telegram permite registrar transações e consultar gastos sem abrir a UI.
@@ -113,6 +113,8 @@ _Last updated: 2026-12-10_
 | `handlers/dashboard.ts` | `/dashboard` — resumo do mês atual |
 | `handlers/registrar.ts` | `/registrar` — teclado de categorias + force_reply para valor |
 | `handlers/gastos_por_classe.ts` | `/gastos_por_classe` — histograma 6 meses de uma classe (bloco monospace) |
+| `handlers/meus_cartoes.ts` | `/meus_cartoes` — lista cartões + botão de adicionar (callback `card:new`) |
+| `handlers/parcelamentos.ts` | `/parcelamentos` — lista parcelamentos ativos + fluxo de novo (prefixos `par-c:`, `par-k:`, `par:new`) |
 
 ### Globais
 - `src/lib/types.ts` — DTOs e enums (`CLASS_TYPES`, `SummaryDto`, `TransactionDto`, `UserDto`, ...)
@@ -127,15 +129,19 @@ _Last updated: 2026-12-10_
 | `users` | Espelho de `auth.users` com `role` ('admin'\|'user') |
 | `items_classes` | Categorias de item. `is_default=true` + `user_id=null` = classe padrão do sistema (todos veem, ninguém edita) |
 | `transaction_items` | Transações do usuário (valor, data, classe, custom_data JSON) |
+| `cards` | Cartões do usuário (nome, `closing_day`, `inactivated_at` para soft-inativação). Nome único por usuário entre ativos |
+| `installments` | Parcelamento mensal: `card_id`, `classification_id` (obriga despesa, bloqueia receita/transferência), `installments_count`, `installment_value`, `first_installment_date`, `cancelled_at` |
+| `installment_items` | Parcelas materializadas no momento da criação (unique `installment_id+sequence`) |
 | `telegram_enrollment_tokens` | Tokens efêmeros (10min) para pareamento |
 | `telegram_sessions` | Sessão ativa do bot por chat |
 
 ### RPCs usadas
-- `transaction_summary(p_from, p_to)` — retorna totais agrupados por classe no período
+- `transaction_summary(p_from, p_to)` — totais por classe no período. **Une** `transaction_items` + `installment_items` via `UNION ALL` (atualizado na migration 0004)
 
 ### RLS
 - Ativo em todas as tabelas de domínio
-- `users` / `items_classes` (próprias) / `transaction_items`: cada usuário vê apenas os seus; classes com `is_default` são públicas para leitura
+- `users` / `items_classes` (próprias) / `transaction_items` / `cards` / `installments` / `installment_items`: cada usuário vê apenas os seus; classes com `is_default` são públicas para leitura
+- `installments`: `INSERT` valida que o cartão pertence ao usuário e está ativo + que a classe é despesa (não receita, não transferência)
 - `telegram_sessions`: usuário autenticado vê as suas; bot usa service role
 
 ## Key Dependencies (não óbvias)

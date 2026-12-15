@@ -1,5 +1,5 @@
 # CONVENTIONS
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-15_
 
 ## Folder Structure
 - Páginas e layouts (Next.js App Router): `src/app/` com route groups
@@ -133,5 +133,8 @@ Depois de alterar código:
 
 ## Deploy & CI
 - GitHub Actions: `cd-dev.yml` (push em `dev`) e `cd-prod.yml` (push em `master`).
-- Fluxo: `supabase link` → `supabase db push --remote --password ...` → build Docker (ghcr.io) → `vercel deploy` → re-registrar webhook do Telegram.
-- Pinar versão da CLI Supabase quando possível (`version: latest` já quebrou uma vez com flag `--remote`).
+- Fluxo: `supabase link` → `supabase db push --remote --yes --password ...` → build Docker (ghcr.io) → `vercel deploy` → re-registrar webhook do Telegram.
+- Flags obrigatórias em CI pro `supabase db push`:
+  - `--remote` — sem isso, versões recentes da CLI aplicam no DB local (de `supabase start`) e rejeitam `--password`
+  - `--yes` — CI não tem TTY; sem a flag a CLI pede confirmação e falha
+- Pinar versão da CLI Supabase quando possível (`version: latest` já quebrou duas vezes: `--remote` e `--yes`).

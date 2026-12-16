@@ -1,5 +1,5 @@
 # PROJECT-STATE
-_Last updated: 2026-12-15 (sidebar + dark mode + brand logo)_
+_Last updated: 2026-12-16 (cartões + parcelamentos)_
 
 ## Overview
 **FinanceBoard** — app pessoal de controle financeiro. Usuário registra receitas/despesas classificadas e acompanha via dashboard mensal. Multi-tenant por conta Supabase, com RLS por usuário. Bot do Telegram permite registrar transações e consultar gastos sem abrir a UI.
@@ -32,7 +32,9 @@ _Last updated: 2026-12-15 (sidebar + dark mode + brand logo)_
 | Path | Component | Papel |
 |------|-----------|-------|
 | `/` | `OverviewDashboard` | Dashboard com KPIs + gráfico de barras + linha + tabela mensal |
-| `/transactions` | `Transactions` | Listagem/CRUD de transações do mês + importação CSV |
+| `/transactions` | `Transactions` | Listagem/CRUD de transações do mês + importação CSV. Linhas de parcela mostram badge "parcela N/M · Cartão" |
+| `/installments` | `InstallmentsManager` | CRUD de parcelamentos (cancelamento é soft via `cancelled_at`) |
+| `/cards` | `CardsManager` | CRUD de cartões (inativação soft via `inactivated_at`; bloqueada se houver parcela futura ativa) |
 | `/classes` | `ClassesManager` | CRUD das classes de item |
 | `/settings` | — | Configurações; inclui `<TelegramSettings>` |
 | `/admin/users` | `UsersManager` | (admin) CRUD de usuários |
@@ -45,9 +47,14 @@ _Last updated: 2026-12-15 (sidebar + dark mode + brand logo)_
 | GET | `/api/auth/me` | Perfil atual |
 | GET/POST | `/api/classes` | Listar/criar classes |
 | GET/PATCH/DELETE | `/api/classes/[id]` | Detalhe/editar/remover classe |
-| GET/POST | `/api/transactions` | Listar/criar transações |
-| GET/PATCH/DELETE | `/api/transactions/[id]` | Detalhe/editar/remover |
+| GET/POST | `/api/transactions` | Listar/criar transações. O `GET` une `transaction_items` + `installment_items` e devolve `TransactionDto` com `source` + `installment` ref |
+| GET/PATCH/DELETE | `/api/transactions/[id]` | Detalhe/editar/remover (opera só em `transaction_items`) |
 | GET | `/api/transactions/summary` | Totais + `byClass` por período |
+| GET/POST | `/api/cards` | Listar/criar cartões |
+| GET/PATCH | `/api/cards/[id]` | Detalhe/editar (inativa via `{ inactivated: boolean }`). Sem DELETE — soft-only |
+| GET/POST | `/api/installments` | Listar/criar parcelamentos. `POST` gera N `installment_items` |
+| GET/PATCH/DELETE | `/api/installments/[id]` | Detalhe/editar (regenera parcelas futuras)/cancelar (soft + apaga futuras) |
+| GET/PATCH/DELETE | `/api/installments/items/[id]` | CRUD da parcela individual (edição se comporta como transação avulsa) |
 | GET/POST | `/api/users` | (admin) listar/criar usuários |
 | GET/PATCH/DELETE | `/api/users/[id]` | (admin) detalhe/editar/remover |
 | POST | `/api/telegram` | Webhook do bot (secret header) |
@@ -71,9 +78,12 @@ _Last updated: 2026-12-15 (sidebar + dark mode + brand logo)_
 | Arquivo | Papel |
 |---------|-------|
 | `overview-dashboard.tsx` | Dashboard: MonthRangePicker + KPIs + Barras (filtro por classe + top-5 no hover) + Linha + Tabela |
-| `transactions.tsx` | Listagem/CRUD de transações do mês |
-| `transaction-form.tsx` | Form de criar/editar transação |
+| `transactions.tsx` | Listagem/CRUD de transações do mês. Roteia edit/delete para `/installments/items/:id` quando `source === 'installment'` |
+| `transaction-form.tsx` | Form de criar/editar transação ou parcela (detecta `source`) |
 | `classes-manager.tsx` | CRUD de classes |
+| `cards-manager.tsx` | CRUD de cartões (ativos/inativos em seções separadas; inativar via PATCH) |
+| `installments-manager.tsx` | Lista parcelamentos + toggle "mostrar cancelados"; abre `InstallmentForm` |
+| `installment-form.tsx` | Form de criar/editar parcelamento. Em edição, exibe aviso de que mudanças só afetam parcelas futuras |
 | `users-manager.tsx` | CRUD de usuários (admin) |
 | `csv-import-modal.tsx` | Importação de CSV |
 | `telegram-settings.tsx` | Pareamento com bot Telegram |
@@ -96,7 +106,9 @@ _Last updated: 2026-12-15 (sidebar + dark mode + brand logo)_
 | `handlers/common.ts` | `fetchProfile`, `resolveRange`, `searchParamsObject` |
 | `handlers/auth.ts` | login, logout, me |
 | `handlers/classes.ts` | CRUD de classes (bloqueia defaults do sistema) |
-| `handlers/transactions.ts` | CRUD + `summary` (via RPC `transaction_summary`) |
+| `handlers/transactions.ts` | CRUD + `summary` (via RPC `transaction_summary`). `list` une `transaction_items` + `installment_items` em memória |
+| `handlers/cards.ts` | CRUD de cartões. Inativação bloqueada se houver `installment_items` futuras de parcelamentos não cancelados |
+| `handlers/installments.ts` | CRUD de parcelamentos + CRUD de parcela individual. `computeInstallmentDates` gera N datas mensais (clamp para último dia quando o mês não tem o dia). `update` apaga parcelas futuras e recria a partir do spec atual (edit do pai vence para futuras) |
 | `handlers/users.ts` | CRUD de usuários (admin) |
 
 ### `src/lib/supabase/clients.ts`
@@ -122,9 +134,9 @@ _Last updated: 2026-12-15 (sidebar + dark mode + brand logo)_
 | `handlers/parcelamentos.ts` | `/parcelamentos` — lista parcelamentos ativos + fluxo de novo (prefixos `par-c:`, `par-k:`, `par:new`) |
 
 ### Globais
-- `src/lib/types.ts` — DTOs e enums (`CLASS_TYPES`, `SummaryDto`, `TransactionDto`, `UserDto`, ...)
+- `src/lib/types.ts` — DTOs e enums (`CLASS_TYPES`, `SummaryDto`, `TransactionDto` [com `source` + `installment`], `CardDto`, `InstallmentDto`, `InstallmentRefDto`, `UserDto`, ...)
 - `src/lib/format.ts` — BRL, meses, datas, utilitários de período
-- `src/lib/openapi.ts` — spec OpenAPI para `/v1`
+- `src/lib/openapi.ts` — spec OpenAPI para `/v1` (**não** cobre cards/installments ainda)
 
 ## Banco de dados (Supabase / Postgres)
 
@@ -167,6 +179,7 @@ _Last updated: 2026-12-15 (sidebar + dark mode + brand logo)_
 | `SUPABASE_SERVICE_ROLE_KEY` | Admin only; nunca expor ao cliente |
 | `TELEGRAM_BOT_TOKEN` | Bot — envio de mensagens |
 | `TELEGRAM_WEBHOOK_SECRET` | Validação do header do webhook |
+| `VERCEL_ENV` | Injetada pela Vercel; `handlers/start.ts` usa para escolher URL do app no welcome do `/start` (`production` → prod URL, demais → dev URL) |
 
 ## Scripts
 | Script | O que faz |

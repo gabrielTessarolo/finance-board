@@ -1,5 +1,5 @@
 # CONVENTIONS
-_Last updated: 2026-12-15 (sidebar + dark mode)_
+_Last updated: 2026-12-16 (cartões + parcelamentos)_
 
 ## Folder Structure
 - Páginas e layouts (Next.js App Router): `src/app/` com route groups
@@ -150,10 +150,20 @@ Depois de alterar código:
 - Comandos Telegram **não aceitam hífen**, só `[a-zA-Z0-9_]+`. Nomear o arquivo e o comando com `_` (ex.: `/gastos_por_classe`, `gastos_por_classe.ts`).
 - Webhook em `src/app/api/telegram/route.ts` — valida `x-telegram-bot-api-secret-token`.
 - Handlers em `src/lib/telegram/handlers/<comando>.ts`.
-- Dispatch de `callback_query` por prefixo (ex.: `reg:`, `exp:`) no webhook.
+- Dispatch de `callback_query` por prefixo (ex.: `reg:`, `exp:`, `par-c:`, `par-k:`, `card:new`, `par:new`) no webhook.
 - Sessão por chat em `src/lib/telegram/session.ts` — rotaciona refresh token a cada uso.
 - Envio de mensagens: `sendMessage` / `sendMessageWithKeyboard` / `sendMessageWithForceReply` em `src/lib/telegram/send.ts` (`parse_mode: 'Markdown'`).
 - Para histogramas/alinhamento, envelopar em bloco de código ```` ``` ```` (força monospace).
+- **Callback data tem limite de 64 bytes.** Para fluxos multi-step que precisam carregar >1 UUID, colocar IDs no texto da mensagem anterior (`reply_to_message.text` / `message.text`) e extrair via regex (ex.: `class:<uuid>` em `parcelamentos.ts`).
+- **Força-respostas são roteadas por marcador no texto da mensagem original** (`reply_to_message.text`). Ordem no dispatcher importa: casar o marcador mais específico primeiro (ex.: `par:<uuid>:<uuid>` antes de `card:new` antes de `ref:<uuid>`).
+- **Comandos registrados no BotFather** (`/setcommands`): `start`, `registrar`, `gastos_por_classe`, `dashboard`, `meus_cartoes`, `parcelamentos`. Lista canônica também aparece no texto do `/start` conectado em `handlers/start.ts`.
+
+## Soft-delete / Inativação
+- Tabelas com ciclo de vida longo usam **colunas de data nullable** em vez de delete físico:
+  - `cards.inactivated_at` — inativação; única por nome só vale entre ativos (índice parcial `where inactivated_at is null`)
+  - `installments.cancelled_at` — cancelamento; apagar parcelas futuras na mesma operação
+- Rota de "DELETE" vira um `UPDATE` no handler; não há DELETE físico pra essas tabelas.
+- Filtro padrão do list: `.is('<col>', null)`; expor via query param (ex.: `?includeCancelled=true`) quando a UI precisar.
 
 ## Deploy & CI
 - GitHub Actions: `cd-dev.yml` (push em `dev`) e `cd-prod.yml` (push em `master`).

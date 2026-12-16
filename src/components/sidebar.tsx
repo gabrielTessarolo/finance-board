@@ -20,9 +20,9 @@ import {
   Sun,
   Moon,
   Monitor,
-  Wallet,
 } from 'lucide-react';
 import { api } from '@/lib/client/api';
+import { BrandLogo } from './brand-logo';
 
 type IconType = ComponentType<{ className?: string }>;
 
@@ -99,7 +99,7 @@ export function Sidebar({ name, isAdmin }: { name: string; isAdmin: boolean }) {
       {/* Mobile top bar */}
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface/80 px-4 py-3 backdrop-blur lg:hidden">
         <div className="flex items-center gap-2">
-          <Wallet className="h-5 w-5 text-primary" />
+          <BrandLogo className="h-6 w-6" />
           <span className="font-semibold text-foreground">FinanceBoard</span>
         </div>
         <button
@@ -130,9 +130,9 @@ export function Sidebar({ name, isAdmin }: { name: string; isAdmin: boolean }) {
         ].join(' ')}
       >
         <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-lg">
-          <div className="flex items-center justify-between gap-2 px-4 py-4">
+          <div className="flex items-center justify-center gap-2 px-4 py-4">
             <Link href="/" className="flex items-center gap-2 overflow-hidden">
-              <Wallet className="h-6 w-6 shrink-0 text-primary" />
+              <BrandLogo className="h-8 w-8 shrink-0" />
               {!collapsed && (
                 <span className="truncate text-base font-semibold text-foreground">FinanceBoard</span>
               )}

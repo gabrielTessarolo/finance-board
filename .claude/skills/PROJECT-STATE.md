@@ -1,5 +1,5 @@
 # PROJECT-STATE
-_Last updated: 2026-12-15 (sidebar + dark mode)_
+_Last updated: 2026-12-15 (sidebar + dark mode + brand logo)_
 
 ## Overview
 **FinanceBoard** — app pessoal de controle financeiro. Usuário registra receitas/despesas classificadas e acompanha via dashboard mensal. Multi-tenant por conta Supabase, com RLS por usuário. Bot do Telegram permite registrar transações e consultar gastos sem abrir a UI.
@@ -20,6 +20,7 @@ _Last updated: 2026-12-15 (sidebar + dark mode)_
 | Path | Papel |
 |------|-------|
 | `src/app/layout.tsx` | Root layout; fonte Geist; metadata pt-BR; envolve em `<ThemeProvider>` |
+| `src/app/icon.svg` | Favicon (convenção Next 16 App Router — auto-serve + `<link rel="icon">`). Mesma arte do `<BrandLogo>` |
 | `src/app/(app)/layout.tsx` | Layout autenticado; busca perfil, renderiza `Sidebar` flutuante; `main` com `pl-[calc(var(--sidebar-width)+2rem)]` |
 | `src/proxy.ts` | Proxy (middleware Next 16) — renova sessão, redirect `/login` |
 | `src/app/login/page.tsx` | Login |
@@ -78,6 +79,7 @@ _Last updated: 2026-12-15 (sidebar + dark mode)_
 | `telegram-settings.tsx` | Pareamento com bot Telegram |
 | `sidebar.tsx` | Sidebar flutuante expansível (desktop) + drawer (mobile); inclui `ThemeToggle` interno. Persiste `collapsed` em `localStorage` via `useSyncExternalStore`. Sincroniza `--sidebar-width` em `document.documentElement` |
 | `theme-provider.tsx` | Wrapper `next-themes` com `attribute="class"`, `defaultTheme="system"`, `enableSystem`, `disableTransitionOnChange` |
+| `brand-logo.tsx` | Marca da aplicação — SVG inline: fundo esmeralda `#059669` arredondado + ícone wallet branco. Mesmo visual do favicon (`src/app/icon.svg`) |
 | `month-range-picker.tsx` | **Reutilizável** — seletor de período (dois `input[type=month]`, validação) |
 | `combobox.tsx` | **Reutilizável** — dropdown com typeahead e teclado |
 | `ui.tsx` | Primitivos: `PageHeader` (prop `icon`), `Field`, `Modal`, `ErrorBox`, `Spinner`, `LoadingOverlay`, classes `btnPrimary`, `btnSecondary`, `btnLink`, `btnLinkDanger`, `inputCls`. Todos usam tokens semânticos (`bg-surface`, `text-foreground`, `border-border`, `text-primary`…) |

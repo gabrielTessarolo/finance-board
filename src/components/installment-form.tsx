@@ -70,7 +70,7 @@ export function InstallmentForm({ classes, cards, installment, onSaved, onClose 
       <form onSubmit={onSubmit} className="space-y-4">
         <ErrorBox message={error} />
         {installment && (
-          <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <p className="rounded-lg border border-warning-soft bg-warning-soft px-3 py-2 text-xs text-warning-soft-foreground">
             Alterações aplicam-se apenas às parcelas <b>futuras</b> (data posterior a hoje), mesmo que já
             tenham sido editadas individualmente.
           </p>

@@ -13,6 +13,7 @@ import {
   todayISO,
 } from '@/lib/format';
 import type { ItemClassDto, SummaryDto, TransactionDto } from '@/lib/types';
+import { ArrowLeftRight } from 'lucide-react';
 import { CsvImportModal } from './csv-import-modal';
 import { TransactionForm } from './transaction-form';
 import { btnLink, btnLinkDanger, btnPrimary, btnSecondary, ErrorBox, PageHeader } from './ui';
@@ -20,10 +21,10 @@ import { btnLink, btnLinkDanger, btnPrimary, btnSecondary, ErrorBox, PageHeader 
 type FormState = { transaction?: TransactionDto } | null;
 
 function SummaryCard({ label, value, tone }: { label: string; value: number; tone: 'green' | 'red' | 'slate' | 'blue' }) {
-  const color = { green: 'text-emerald-700', red: 'text-red-600', slate: 'text-slate-900', blue: 'text-sky-700' }[tone];
+  const color = { green: 'text-success', red: 'text-danger', slate: 'text-foreground', blue: 'text-info' }[tone];
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="text-sm text-slate-500">{label}</div>
+    <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+      <div className="text-sm text-subtle-foreground">{label}</div>
       <div className={`mt-1 text-xl font-semibold ${color}`}>{formatBRL(value)}</div>
     </div>
   );
@@ -102,6 +103,7 @@ export function Transactions() {
     <>
       <PageHeader
         title="Transações"
+        icon={<ArrowLeftRight className="h-6 w-6" />}
         action={
           <div className="flex gap-2">
             <button className={btnSecondary} onClick={() => setShowCsvImport(true)} disabled={classes.length === 0}>
@@ -138,9 +140,9 @@ export function Transactions() {
         <SummaryCard label="Transferências internas" value={summary?.transfers ?? 0} tone="blue" />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+          <thead className="border-b border-border bg-muted text-subtle-foreground">
             <tr>
               <th className="px-4 py-3 font-medium">Data</th>
               <th className="px-4 py-3 font-medium">Descrição</th>
@@ -149,28 +151,28 @@ export function Transactions() {
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {transactions.map((t) => {
               const transfer = t.classification?.type === 'TRANSFERENCIA_INTERNA';
               const receipt = !transfer && t.classification?.isReceipt;
-              const tone = transfer ? 'text-sky-700' : receipt ? 'text-emerald-700' : 'text-red-600';
+              const tone = transfer ? 'text-info' : receipt ? 'text-success' : 'text-danger';
               return (
-                <tr key={t.id} className="hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDate(t.transactionDate)}</td>
-                  <td className="px-4 py-3">
+                <tr key={t.id} className="hover:bg-muted">
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDate(t.transactionDate)}</td>
+                  <td className="px-4 py-3 text-foreground">
                     <div>{t.description}</div>
                     {t.installment && (
                       <div className="mt-1">
-                        <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                        <span className="inline-flex items-center rounded-full bg-info-soft px-2 py-0.5 text-xs font-medium text-info-soft-foreground">
                           parcela {t.installment.sequence}/{t.installment.total}
                           {t.installment.cardName ? ` · ${t.installment.cardName}` : ''}
                         </span>
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-foreground">
                     <div>{t.classification?.name}</div>
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs text-subtle-foreground">
                       {t.classification && CLASS_TYPE_LABELS[t.classification.type]}
                     </div>
                   </td>
@@ -181,7 +183,7 @@ export function Transactions() {
                     <button className={btnLink} onClick={() => setForm({ transaction: t })}>
                       Editar
                     </button>
-                    <span className="mx-2 text-slate-300">|</span>
+                    <span className="mx-2 text-border-strong">|</span>
                     <button className={btnLinkDanger} onClick={() => remove(t)}>
                       Excluir
                     </button>
@@ -191,14 +193,14 @@ export function Transactions() {
             })}
             {!loading && transactions.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-10 text-center text-subtle-foreground">
                   Nenhuma transação neste mês.
                 </td>
               </tr>
             )}
             {loading && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
+                <td colSpan={5} className="px-4 py-10 text-center text-subtle-foreground">
                   Carregando…
                 </td>
               </tr>

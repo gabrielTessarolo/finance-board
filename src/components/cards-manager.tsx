@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client/api';
+import { CreditCard } from 'lucide-react';
 import type { CardDto } from '@/lib/types';
 import { btnLink, btnPrimary, btnSecondary, ErrorBox, Field, inputCls, Modal, PageHeader } from './ui';
 
@@ -113,6 +114,7 @@ export function CardsManager() {
     <>
       <PageHeader
         title="Meus Cartões"
+        icon={<CreditCard className="h-6 w-6" />}
         action={
           <button className={btnPrimary} onClick={() => setForm({})}>
             + Novo cartão
@@ -120,29 +122,29 @@ export function CardsManager() {
         }
       />
       <ErrorBox message={error} />
-      {loading && <p className="text-slate-500">Carregando…</p>}
+      {loading && <p className="text-subtle-foreground">Carregando…</p>}
 
       {!loading && (
         <div className="mt-4 space-y-6">
           <section>
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Ativos</h2>
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-subtle-foreground">Ativos</h2>
             {active.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-500">
+              <p className="rounded-xl border border-dashed border-border bg-surface px-4 py-6 text-center text-sm text-subtle-foreground">
                 Nenhum cartão ativo.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+              <ul className="divide-y divide-border rounded-xl border border-border bg-surface shadow-sm">
                 {active.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                     <div>
-                      <div className="font-medium text-slate-900">{c.name}</div>
-                      <div className="text-xs text-slate-500">Fechamento dia {c.closingDay}</div>
+                      <div className="font-medium text-foreground">{c.name}</div>
+                      <div className="text-xs text-subtle-foreground">Fechamento dia {c.closingDay}</div>
                     </div>
                     <div className="whitespace-nowrap">
                       <button className={btnLink} onClick={() => setForm({ card: c })}>
                         Editar
                       </button>
-                      <span className="mx-2 text-slate-300">|</span>
+                      <span className="mx-2 text-border-strong">|</span>
                       <button className={btnLink} onClick={() => toggleActive(c)}>
                         Inativar
                       </button>
@@ -155,19 +157,19 @@ export function CardsManager() {
 
           {inactive.length > 0 && (
             <section>
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Inativos</h2>
-              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-subtle-foreground">Inativos</h2>
+              <ul className="divide-y divide-border rounded-xl border border-border bg-surface shadow-sm">
                 {inactive.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                     <div>
-                      <div className="font-medium text-slate-500 line-through">{c.name}</div>
-                      <div className="text-xs text-slate-400">Fechamento dia {c.closingDay}</div>
+                      <div className="font-medium text-subtle-foreground line-through">{c.name}</div>
+                      <div className="text-xs text-subtle-foreground">Fechamento dia {c.closingDay}</div>
                     </div>
                     <div className="whitespace-nowrap">
                       <button className={btnLink} onClick={() => setForm({ card: c })}>
                         Editar
                       </button>
-                      <span className="mx-2 text-slate-300">|</span>
+                      <span className="mx-2 text-border-strong">|</span>
                       <button className={btnLink} onClick={() => toggleActive(c)}>
                         Reativar
                       </button>

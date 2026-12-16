@@ -43,7 +43,7 @@ export function MonthRangePicker({ value, onChange, maxMonths = 24, label }: Pro
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <span id={labelId} className="text-xs font-medium text-slate-500">
+        <span id={labelId} className="text-xs font-medium text-subtle-foreground">
           {label}
         </span>
       )}
@@ -57,7 +57,7 @@ export function MonthRangePicker({ value, onChange, maxMonths = 24, label }: Pro
           max={value.to}
           onChange={(e) => tryCommit({ from: e.target.value })}
         />
-        <span className="text-sm text-slate-500">até</span>
+        <span className="text-sm text-subtle-foreground">até</span>
         <input
           type="month"
           aria-label="Mês final"
@@ -68,7 +68,7 @@ export function MonthRangePicker({ value, onChange, maxMonths = 24, label }: Pro
           onChange={(e) => tryCommit({ to: e.target.value })}
         />
       </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
     </div>
   );
 }

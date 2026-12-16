@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client/api';
 import { formatBRL, formatDate } from '@/lib/format';
 import type { CardDto, InstallmentDto, ItemClassDto } from '@/lib/types';
+import { CalendarClock } from 'lucide-react';
 import { InstallmentForm } from './installment-form';
 import { btnLink, btnLinkDanger, btnPrimary, ErrorBox, PageHeader } from './ui';
 
@@ -64,6 +65,7 @@ export function InstallmentsManager() {
     <>
       <PageHeader
         title="Parcelamentos"
+        icon={<CalendarClock className="h-6 w-6" />}
         action={
           <button className={btnPrimary} onClick={() => setForm({})} disabled={!canCreate}>
             + Novo parcelamento
@@ -72,13 +74,13 @@ export function InstallmentsManager() {
       />
 
       {!canCreate && !loading && (
-        <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p className="mb-4 rounded-lg border border-warning-soft bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
           Para criar um parcelamento você precisa de ao menos um cartão ativo e uma classe de despesa.
         </p>
       )}
 
       <div className="mb-4 flex items-center gap-2 text-sm">
-        <label className="flex items-center gap-2 text-slate-700">
+        <label className="flex items-center gap-2 text-foreground">
           <input
             type="checkbox"
             checked={showCancelled}
@@ -93,9 +95,9 @@ export function InstallmentsManager() {
 
       <ErrorBox message={error} />
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+          <thead className="border-b border-border bg-muted text-subtle-foreground">
             <tr>
               <th className="px-4 py-3 font-medium">Descrição</th>
               <th className="px-4 py-3 font-medium">Cartão</th>
@@ -106,12 +108,12 @@ export function InstallmentsManager() {
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {installments.map((it) => {
               const cancelled = it.cancelledAt !== null;
               const pending = it.pendingCount ?? 0;
               return (
-                <tr key={it.id} className={`hover:bg-slate-50 ${cancelled ? 'text-slate-400' : ''}`}>
+                <tr key={it.id} className={`hover:bg-muted ${cancelled ? 'text-subtle-foreground' : 'text-foreground'}`}>
                   <td className="px-4 py-3">
                     <div className={cancelled ? 'line-through' : ''}>{it.description}</div>
                     {cancelled && <div className="text-xs">Cancelado</div>}
@@ -135,7 +137,7 @@ export function InstallmentsManager() {
                         <button className={btnLink} onClick={() => setForm({ installment: it })}>
                           Editar
                         </button>
-                        <span className="mx-2 text-slate-300">|</span>
+                        <span className="mx-2 text-border-strong">|</span>
                         <button className={btnLinkDanger} onClick={() => cancel(it)}>
                           Cancelar
                         </button>
@@ -147,14 +149,14 @@ export function InstallmentsManager() {
             })}
             {!loading && installments.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                <td colSpan={7} className="px-4 py-10 text-center text-subtle-foreground">
                   Nenhum parcelamento.
                 </td>
               </tr>
             )}
             {loading && (
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                <td colSpan={7} className="px-4 py-10 text-center text-subtle-foreground">
                   Carregando…
                 </td>
               </tr>

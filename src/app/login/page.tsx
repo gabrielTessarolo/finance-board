@@ -28,10 +28,10 @@ export default function LoginPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center p-4">
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-md">
+      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-surface-elevated p-8 shadow-md">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-emerald-700">FinanceBoard</h1>
-          <p className="mt-1 text-sm text-slate-500">Entre para gerenciar suas finanças</p>
+          <h1 className="text-2xl font-bold text-primary">FinanceBoard</h1>
+          <p className="mt-1 text-sm text-subtle-foreground">Entre para gerenciar suas finanças</p>
         </div>
         <ErrorBox message={error} />
         <Field label="E-mail">

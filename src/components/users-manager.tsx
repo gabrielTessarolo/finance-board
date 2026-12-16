@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client/api';
+import { Users } from 'lucide-react';
 import type { UserDto } from '@/lib/types';
 import { btnLink, btnLinkDanger, btnPrimary, btnSecondary, ErrorBox, Field, inputCls, Modal, PageHeader } from './ui';
 
@@ -105,6 +106,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
     <>
       <PageHeader
         title="Usuários"
+        icon={<Users className="h-6 w-6" />}
         action={
           <button className={btnPrimary} onClick={() => setForm({})}>
             + Novo usuário
@@ -112,11 +114,11 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
         }
       />
       <ErrorBox message={error} />
-      {loading && <p className="text-slate-500">Carregando…</p>}
+      {loading && <p className="text-subtle-foreground">Carregando…</p>}
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-surface shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+          <thead className="border-b border-border bg-muted text-subtle-foreground">
             <tr>
               <th className="px-4 py-3 font-medium">Nome</th>
               <th className="px-4 py-3 font-medium">E-mail</th>
@@ -124,15 +126,15 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {users.map((u) => (
-              <tr key={u.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3">{u.name}</td>
-                <td className="px-4 py-3 text-slate-600">{u.email}</td>
+              <tr key={u.id} className="hover:bg-muted">
+                <td className="px-4 py-3 text-foreground">{u.name}</td>
+                <td className="px-4 py-3 text-muted-foreground">{u.email}</td>
                 <td className="px-4 py-3">
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs ${
-                      u.role === 'admin' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+                      u.role === 'admin' ? 'bg-primary-soft text-primary-soft-foreground' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     {u.role === 'admin' ? 'Administrador' : 'Usuário'}
@@ -144,7 +146,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
                   </button>
                   {u.role !== 'admin' && u.id !== currentUserId && (
                     <>
-                      <span className="mx-2 text-slate-300">|</span>
+                      <span className="mx-2 text-border-strong">|</span>
                       <button className={btnLinkDanger} onClick={() => remove(u)}>
                         Excluir
                       </button>

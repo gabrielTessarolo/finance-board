@@ -11,6 +11,22 @@ import {
   handleGastosPorClasseCallback,
   showGastosPorClasseCategories,
 } from '@/lib/telegram/handlers/gastos_por_classe';
+import {
+  handleAddCardCallback,
+  handleAddCardReply,
+  MEUS_CARTOES_MARKER,
+  showCards,
+} from '@/lib/telegram/handlers/meus_cartoes';
+import {
+  handleInstallmentCardCallback,
+  handleInstallmentClassCallback,
+  handleInstallmentReply,
+  handleNewInstallmentCallback,
+  PAR_CARD_PREFIX,
+  PAR_CLASS_PREFIX,
+  PAR_NEW_BUTTON,
+  showInstallments,
+} from '@/lib/telegram/handlers/parcelamentos';
 
 interface TelegramMessage {
   chat: { id: number };
@@ -33,6 +49,8 @@ const HELP = [
   '/dashboard — resumo do mês atual',
   '/registrar — nova transação',
   '/gastos_por_classe — histograma dos últimos 6 meses por categoria',
+  '/meus_cartoes — ver e cadastrar cartões',
+  '/parcelamentos — ver parcelamentos ativos e criar um novo',
 ].join('\n');
 
 const SESSION_EXPIRED =
@@ -65,8 +83,20 @@ export async function POST(req: Request): Promise<Response> {
       }
 
       const callbackData = data ?? '';
-      if (callbackData.startsWith('exp:')) {
+      const previousText = message?.text ?? '';
+
+      if (callbackData === 'noop') {
+        await answerCallbackQuery(callbackId);
+      } else if (callbackData.startsWith('exp:')) {
         await handleGastosPorClasseCallback(chatId, callbackId, callbackData, session.accessToken);
+      } else if (callbackData === MEUS_CARTOES_MARKER) {
+        await handleAddCardCallback(chatId, callbackId);
+      } else if (callbackData === PAR_NEW_BUTTON) {
+        await handleNewInstallmentCallback(chatId, callbackId, session.accessToken);
+      } else if (callbackData.startsWith(PAR_CLASS_PREFIX)) {
+        await handleInstallmentClassCallback(chatId, callbackId, callbackData, session.accessToken);
+      } else if (callbackData.startsWith(PAR_CARD_PREFIX)) {
+        await handleInstallmentCardCallback(chatId, callbackId, callbackData, previousText);
       } else {
         await handleCategoryCallback(chatId, callbackId, callbackData, session.accessToken);
       }
@@ -91,14 +121,21 @@ export async function POST(req: Request): Promise<Response> {
       return new Response(null, { status: 200 });
     }
 
-    // Resposta ao force_reply do /registrar (contém ref:UUID na mensagem original)
-    if (message.reply_to_message?.text && /\bref:[a-f0-9-]{36}\b/.test(message.reply_to_message.text)) {
-      const reply = await handleRegistrarReply(
-        text,
-        message.reply_to_message.text,
-        session.accessToken,
-        session.userId,
-      );
+    const replyTo = message.reply_to_message?.text ?? '';
+
+    // Força-respostas: parcelamento → cartão → registrar (nessa ordem para evitar overlap)
+    if (/\bpar:[a-f0-9-]{36}:[a-f0-9-]{36}\b/.test(replyTo)) {
+      const reply = await handleInstallmentReply(text, replyTo, session.accessToken, session.userId);
+      await sendMessage(chatId, reply);
+      return new Response(null, { status: 200 });
+    }
+    if (replyTo.includes(MEUS_CARTOES_MARKER)) {
+      const reply = await handleAddCardReply(text, session.accessToken, session.userId);
+      await sendMessage(chatId, reply);
+      return new Response(null, { status: 200 });
+    }
+    if (/\bref:[a-f0-9-]{36}\b/.test(replyTo)) {
+      const reply = await handleRegistrarReply(text, replyTo, session.accessToken, session.userId);
       await sendMessage(chatId, reply);
       return new Response(null, { status: 200 });
     }
@@ -111,6 +148,12 @@ export async function POST(req: Request): Promise<Response> {
       return new Response(null, { status: 200 });
     } else if (text.startsWith('/gastos_por_classe')) {
       await showGastosPorClasseCategories(chatId, session.accessToken);
+      return new Response(null, { status: 200 });
+    } else if (text.startsWith('/meus_cartoes') || text.startsWith('/meus-cartoes')) {
+      await showCards(chatId, session.accessToken);
+      return new Response(null, { status: 200 });
+    } else if (text.startsWith('/parcelamentos')) {
+      await showInstallments(chatId, session.accessToken);
       return new Response(null, { status: 200 });
     } else {
       reply = HELP;

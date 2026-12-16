@@ -37,8 +37,19 @@ export interface ClassificationRefDto {
   isReceipt: boolean;
 }
 
+export type TransactionSource = 'transaction' | 'installment';
+
+export interface InstallmentRefDto {
+  installmentId: string;
+  sequence: number;
+  total: number;
+  cardId: string;
+  cardName: string;
+}
+
 export interface TransactionDto {
   id: string;
+  source: TransactionSource;
   description: string;
   classificationId: string;
   classification: ClassificationRefDto | null;
@@ -47,6 +58,31 @@ export interface TransactionDto {
   createdAt: string;
   customData: Record<string, unknown>;
   userId: string;
+  installment: InstallmentRefDto | null;
+}
+
+export interface CardDto {
+  id: string;
+  name: string;
+  closingDay: number;
+  inactivatedAt: string | null;
+  createdAt: string;
+}
+
+export interface InstallmentDto {
+  id: string;
+  description: string;
+  cardId: string;
+  card: { id: string; name: string } | null;
+  classificationId: string;
+  classification: ClassificationRefDto | null;
+  installmentsCount: number;
+  installmentValue: number;
+  firstInstallmentDate: string;
+  cancelledAt: string | null;
+  createdAt: string;
+  // Derivado: parcelas restantes (transaction_date > hoje, dentro deste parcelamento)
+  pendingCount?: number;
 }
 
 export interface SummaryClassDto {

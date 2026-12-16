@@ -33,8 +33,15 @@ export function TransactionForm({ classes, transaction, defaultDate, onSaved, on
     setSaving(true);
     try {
       const payload = { description, classificationId, value: numeric, transactionDate: date || todayISO() };
-      if (transaction) await api(`/transactions/${transaction.id}`, { method: 'PATCH', json: payload });
-      else await api('/transactions', { method: 'POST', json: payload });
+      if (transaction) {
+        const path =
+          transaction.source === 'installment'
+            ? `/installments/items/${transaction.id}`
+            : `/transactions/${transaction.id}`;
+        await api(path, { method: 'PATCH', json: payload });
+      } else {
+        await api('/transactions', { method: 'POST', json: payload });
+      }
       onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao salvar.');

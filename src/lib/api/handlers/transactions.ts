@@ -1,8 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { todayISO } from '@/lib/format';
-import type { ClassType, SummaryDto } from '@/lib/types';
+import type { ClassType, SummaryDto, TransactionDto } from '@/lib/types';
 import { badRequest, fromDb, notFound } from '../errors';
-import { toTransactionDto, TRANSACTION_SELECT, type TransactionRow } from '../mappers';
+import {
+  INSTALLMENT_ITEM_SELECT,
+  toInstallmentItemAsTransactionDto,
+  toTransactionDto,
+  TRANSACTION_SELECT,
+  type InstallmentItemRow,
+  type TransactionRow,
+} from '../mappers';
 import { readJson, type ApiHandler } from '../route';
 import {
   summaryQuerySchema,
@@ -29,28 +36,53 @@ export const list: ApiHandler = async (req, { supabase, user }) => {
   const limit = q.limit ?? 100;
   const offset = q.offset ?? 0;
 
-  let query = supabase
+  // Busca transações e parcelas em paralelo e intercala por data.
+  let txQuery = supabase
     .from('transaction_items')
-    .select(TRANSACTION_SELECT, { count: 'exact' })
+    .select(TRANSACTION_SELECT)
     .eq('user_id', user.id)
     .order('transaction_date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
-  if (from) query = query.gte('transaction_date', from);
-  if (to) query = query.lte('transaction_date', to);
-  if (q.classificationId) query = query.eq('classification_id', q.classificationId);
-
-  const { data, error, count } = await query.overrideTypes<TransactionRow[], { merge: false }>();
-  if (error) {
-    // Página além do fim do resultado
-    if (error.code === 'PGRST103') {
-      return Response.json({ data: [], meta: { total: count ?? 0, limit, offset } });
-    }
-    throw fromDb(error);
+    .order('created_at', { ascending: false });
+  let instQuery = supabase
+    .from('installment_items')
+    .select(INSTALLMENT_ITEM_SELECT)
+    .eq('user_id', user.id)
+    .order('transaction_date', { ascending: false })
+    .order('created_at', { ascending: false });
+  if (from) {
+    txQuery = txQuery.gte('transaction_date', from);
+    instQuery = instQuery.gte('transaction_date', from);
   }
+  if (to) {
+    txQuery = txQuery.lte('transaction_date', to);
+    instQuery = instQuery.lte('transaction_date', to);
+  }
+  if (q.classificationId) {
+    txQuery = txQuery.eq('classification_id', q.classificationId);
+    instQuery = instQuery.eq('classification_id', q.classificationId);
+  }
+
+  const [txRes, instRes] = await Promise.all([
+    txQuery.overrideTypes<TransactionRow[], { merge: false }>(),
+    instQuery.overrideTypes<InstallmentItemRow[], { merge: false }>(),
+  ]);
+  if (txRes.error) throw fromDb(txRes.error);
+  if (instRes.error) throw fromDb(instRes.error);
+
+  const merged: TransactionDto[] = [
+    ...txRes.data.map(toTransactionDto),
+    ...instRes.data.map(toInstallmentItemAsTransactionDto),
+  ].sort((a, b) => {
+    if (a.transactionDate !== b.transactionDate) return a.transactionDate < b.transactionDate ? 1 : -1;
+    return a.createdAt < b.createdAt ? 1 : -1;
+  });
+
+  const total = merged.length;
+  const page = merged.slice(offset, offset + limit);
+
   return Response.json({
-    data: data.map(toTransactionDto),
-    meta: { total: count ?? data.length, limit, offset },
+    data: page,
+    meta: { total, limit, offset },
   });
 };
 

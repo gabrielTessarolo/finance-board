@@ -3,6 +3,8 @@
 import { useMemo, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTheme } from 'next-themes';
+import { LayoutDashboard } from 'lucide-react';
 import {
   BarChart,
   Bar,
@@ -55,10 +57,10 @@ interface MonthData {
 }
 
 function KpiCard({ label, value, tone }: { label: string; value: string; tone: 'green' | 'red' | 'slate' }) {
-  const color = { green: 'text-emerald-700', red: 'text-red-600', slate: 'text-slate-900' }[tone];
+  const color = { green: 'text-success', red: 'text-danger', slate: 'text-foreground' }[tone];
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="text-sm text-slate-500">{label}</div>
+    <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+      <div className="text-sm text-subtle-foreground">{label}</div>
       <div className={`mt-1 text-xl font-semibold ${color}`}>{value}</div>
     </div>
   );
@@ -113,14 +115,14 @@ function Top5Tooltip({
     .slice(0, 5);
   if (sorted.length === 0) return null;
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
-      <p className="mb-2 text-xs font-semibold text-slate-500">{label} - Maiores Gastos</p>
+    <div className="rounded-xl border border-border bg-surface-elevated p-3 shadow-lg">
+      <p className="mb-2 text-xs font-semibold text-subtle-foreground">{label} - Maiores Gastos</p>
       <ul className="space-y-1.5">
         {sorted.map((p) => (
           <li key={String(p.dataKey)} className="flex items-center gap-2 text-xs">
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
-            <span className="flex-1 truncate text-slate-700">{String(p.name)}</span>
-            <span className="font-medium text-slate-900">{formatBRL(Number(p.value))}</span>
+            <span className="flex-1 truncate text-muted-foreground">{String(p.name)}</span>
+            <span className="font-medium text-foreground">{formatBRL(Number(p.value))}</span>
           </li>
         ))}
       </ul>
@@ -130,6 +132,11 @@ function Top5Tooltip({
 
 export function OverviewDashboard() {
   const router = useRouter();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
+  const axisColor = isDark ? '#94a3b8' : '#64748b';
+  const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+  const cursorFill = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.08)';
   const [range, setRange] = useState<MonthRange>(defaultRange);
   const [monthData, setMonthData] = useState<MonthData[]>([]);
   const [classes, setClasses] = useState<ItemClassDto[]>([]);
@@ -265,16 +272,16 @@ export function OverviewDashboard() {
   if (loading && monthData.length === 0) {
     return (
       <>
-        <PageHeader title="Dashboard" action={rangePicker} />
+        <PageHeader title="Dashboard" icon={<LayoutDashboard className="h-6 w-6" />} action={rangePicker} />
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-20 animate-pulse rounded-xl bg-slate-100" />
+              <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
             ))}
           </div>
-          <div className="h-72 animate-pulse rounded-2xl bg-slate-100" />
-          <div className="h-56 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-48 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-72 animate-pulse rounded-2xl bg-muted" />
+          <div className="h-56 animate-pulse rounded-xl bg-muted" />
+          <div className="h-48 animate-pulse rounded-xl bg-muted" />
         </div>
       </>
     );
@@ -284,7 +291,7 @@ export function OverviewDashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" action={rangePicker} />
+      <PageHeader title="Dashboard" icon={<LayoutDashboard className="h-6 w-6" />} action={rangePicker} />
       <ErrorBox message={error} />
 
       <div className="relative">
@@ -308,23 +315,23 @@ export function OverviewDashboard() {
       </div>
 
       {allFailed ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-16 text-center text-slate-500">
+        <div className="rounded-xl border border-border bg-surface p-16 text-center text-subtle-foreground">
           Não foi possível carregar os dados. Verifique sua conexão e tente novamente.
         </div>
       ) : !hasData ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-16 text-center text-slate-500">
+        <div className="rounded-xl border border-border bg-surface p-16 text-center text-subtle-foreground">
           Nenhuma transação encontrada no período selecionado.{' '}
-          <Link href="/transactions" className="font-medium text-emerald-700 hover:underline">
+          <Link href="/transactions" className="font-medium text-primary hover:underline">
             Adicionar transações
           </Link>
         </div>
       ) : (
         <>
-          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ring-1 ring-slate-900/5">
+          <div className="mb-6 rounded-2xl border border-border bg-surface p-6 shadow-sm">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">Despesas por categoria</h3>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <h3 className="text-base font-semibold text-foreground">Despesas por categoria</h3>
+                <p className="mt-0.5 text-xs text-subtle-foreground">
                   {selectedClass
                     ? `Filtrado por "${selectedClass.name}" · clique num mês para ver as transações`
                     : 'Passe o mouse para ver as 5 maiores · clique num mês para ver as transações'}
@@ -347,22 +354,22 @@ export function OverviewDashboard() {
                 margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 style={{ cursor: 'pointer' }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                 <XAxis
                   dataKey="month"
-                  tick={{ fontSize: 12, fill: '#64748b' }}
+                  tick={{ fontSize: 12, fill: axisColor }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
                   tickFormatter={tickY}
-                  tick={{ fontSize: 12, fill: '#64748b' }}
+                  tick={{ fontSize: 12, fill: axisColor }}
                   axisLine={false}
                   tickLine={false}
                   width={48}
                 />
                 <Tooltip
-                  cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+                  cursor={{ fill: cursorFill }}
                   content={<Top5Tooltip />}
                 />
                 {!selectedClass && <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />}
@@ -389,17 +396,26 @@ export function OverviewDashboard() {
             </ResponsiveContainer>
           </div>
 
-          <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="mb-4 text-sm font-medium text-slate-500">
+          <div className="mb-6 rounded-xl border border-border bg-surface p-6 shadow-sm">
+            <p className="mb-4 text-sm font-medium text-subtle-foreground">
               Receitas × Despesas · clique num mês para ver as transações
             </p>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={lineData} onClick={handleChartClick} style={{ cursor: 'pointer' }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                <YAxis tickFormatter={tickY} tick={{ fontSize: 12 }} width={48} />
-                <Tooltip formatter={(v: unknown) => formatBRL(Number(v))} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: axisColor }} />
+                <YAxis tickFormatter={tickY} tick={{ fontSize: 12, fill: axisColor }} width={48} />
+                <Tooltip
+                  formatter={(v: unknown) => formatBRL(Number(v))}
+                  contentStyle={{
+                    background: 'var(--surface-elevated)',
+                    border: '1px solid var(--border)',
+                    borderRadius: '0.5rem',
+                    color: 'var(--foreground)',
+                  }}
+                  labelStyle={{ color: 'var(--subtle-foreground)' }}
+                />
+                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--muted-foreground)' }} />
                 <Line
                   type="monotone"
                   dataKey="Receitas"
@@ -420,9 +436,9 @@ export function OverviewDashboard() {
             </ResponsiveContainer>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-sm">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+              <thead className="border-b border-border bg-muted text-subtle-foreground">
                 <tr>
                   <th className="px-4 py-3 font-medium">Mês</th>
                   <th className="px-4 py-3 text-right font-medium">Receitas</th>
@@ -430,25 +446,25 @@ export function OverviewDashboard() {
                   <th className="px-4 py-3 text-right font-medium">Saldo</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {[...monthData].reverse().map(({ month, summary }) => (
-                  <tr key={month} className="hover:bg-slate-50">
+                  <tr key={month} className="hover:bg-muted">
                     <td className="px-4 py-3">
                       <Link
                         href={`/transactions?month=${month}`}
-                        className="font-medium text-emerald-700 hover:underline"
+                        className="font-medium text-primary hover:underline"
                       >
                         {formatMonth(month)}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-right text-emerald-700">
+                    <td className="px-4 py-3 text-right text-success">
                       {formatBRL(summary?.receipts ?? 0)}
                     </td>
-                    <td className="px-4 py-3 text-right text-red-600">
+                    <td className="px-4 py-3 text-right text-danger">
                       {formatBRL(summary?.expenses ?? 0)}
                     </td>
                     <td
-                      className={`px-4 py-3 text-right font-medium ${(summary?.balance ?? 0) < 0 ? 'text-red-600' : 'text-slate-900'}`}
+                      className={`px-4 py-3 text-right font-medium ${(summary?.balance ?? 0) < 0 ? 'text-danger' : 'text-foreground'}`}
                     >
                       {formatBRL(summary?.balance ?? 0)}
                     </td>

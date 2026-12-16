@@ -170,21 +170,21 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-overlay p-4 sm:items-center"
       onMouseDown={(e) => e.target === e.currentTarget && canClose && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Importar transações via CSV"
-        className="flex w-full max-w-4xl flex-col rounded-xl bg-white shadow-xl"
+        className="flex w-full max-w-4xl flex-col rounded-xl border border-border bg-surface-elevated shadow-xl"
         style={{ maxHeight: '90vh' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">Importar transações via CSV</h2>
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 className="text-lg font-semibold text-foreground">Importar transações via CSV</h2>
           <button
-            className="text-slate-400 hover:text-slate-600 disabled:opacity-40"
+            className="text-subtle-foreground hover:text-foreground disabled:opacity-40"
             onClick={onClose}
             disabled={!canClose}
             aria-label="Fechar"
@@ -197,12 +197,12 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
         <div className="overflow-auto p-6">
           {phase === 'upload' && (
             <div className="flex flex-col items-center gap-4 py-6 text-center">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-subtle-foreground">
                 Colunas obrigatórias: <strong>Data</strong> (DD/MM/AAAA), <strong>Descrição</strong>,{' '}
                 <strong>Categoria</strong> e <strong>Valor</strong>, separadas por tabulação ou{' '}
-                <code className="rounded bg-slate-100 px-1">;</code>.
+                <code className="rounded bg-muted px-1">;</code>.
               </p>
-              <div className="flex gap-4 text-sm text-slate-600">
+              <div className="flex gap-4 text-sm text-muted-foreground">
                 <label className="flex cursor-pointer items-center gap-1.5">
                   <input
                     type="radio"
@@ -211,7 +211,7 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
                     checked={encoding === 'utf-8'}
                     onChange={() => setEncoding('utf-8')}
                   />
-                  UTF-8 <span className="text-slate-400">(Google Sheets, padrão)</span>
+                  UTF-8 <span className="text-subtle-foreground">(Google Sheets, padrão)</span>
                 </label>
                 <label className="flex cursor-pointer items-center gap-1.5">
                   <input
@@ -221,7 +221,7 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
                     checked={encoding === 'windows-1252'}
                     onChange={() => setEncoding('windows-1252')}
                   />
-                  Windows-1252 <span className="text-slate-400">(extratos bancários)</span>
+                  Windows-1252 <span className="text-subtle-foreground">(extratos bancários)</span>
                 </label>
               </div>
               <ErrorBox message={parseError} />
@@ -243,36 +243,36 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
               <p className="mb-3 text-sm">
                 {phase === 'preview' && (
                   <>
-                    <span className="font-medium text-emerald-700">
+                    <span className="font-medium text-success">
                       {validCount} {validCount === 1 ? 'linha válida' : 'linhas válidas'}
                     </span>
                     {rows.length - validCount > 0 && (
-                      <span className="ml-2 text-amber-600">
+                      <span className="ml-2 text-warning-soft-foreground">
                         · {rows.length - validCount} com problemas — revise antes de importar
                       </span>
                     )}
                   </>
                 )}
                 {phase === 'importing' && (
-                  <span className="text-slate-500">
+                  <span className="text-subtle-foreground">
                     Importando… {progress.done} de {progress.total}
                   </span>
                 )}
                 {phase === 'done' && (
                   <>
-                    <span className="font-medium text-emerald-700">
+                    <span className="font-medium text-success">
                       {importedCount} {importedCount === 1 ? 'transação importada' : 'transações importadas'}.
                     </span>
                     {failedCount > 0 && (
-                      <span className="ml-2 text-red-600">{failedCount} com erro.</span>
+                      <span className="ml-2 text-danger">{failedCount} com erro.</span>
                     )}
                   </>
                 )}
               </p>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full min-w-[680px] text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                  <thead className="border-b border-border bg-muted text-subtle-foreground">
                     <tr>
                       <th className="px-3 py-2 font-medium">Status</th>
                       <th className="px-3 py-2 font-medium">Data</th>
@@ -281,7 +281,7 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
                       <th className="px-3 py-2 font-medium">Valor (R$)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {rows.map((row, i) => {
                       const value = parseValue(row.valueStr);
                       const valid = row.transactionDate !== null && value !== null && row.classificationId !== '';
@@ -290,19 +290,19 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
                       let badge: React.ReactNode;
                       if (row.importStatus === 'ok') {
                         badge = (
-                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                          <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success-soft-foreground">
                             Importado
                           </span>
                         );
                       } else if (row.importStatus === 'error') {
                         badge = (
-                          <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                          <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger-soft-foreground">
                             Erro
                           </span>
                         );
                       } else if (valid) {
                         badge = (
-                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                          <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success-soft-foreground">
                             Válido
                           </span>
                         );
@@ -312,21 +312,21 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
                         if (value === null) issues.push('valor');
                         if (!row.classificationId) issues.push('categoria');
                         badge = (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                          <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning-soft-foreground">
                             {issues.join(', ')}
                           </span>
                         );
                       }
 
                       return (
-                        <tr key={i} className={!valid && !row.importStatus ? 'bg-amber-50/40' : ''}>
+                        <tr key={i} className={!valid && !row.importStatus ? 'bg-warning-soft/40' : ''}>
                           <td className="whitespace-nowrap px-3 py-2">{badge}</td>
                           <td className="px-3 py-2">
                             <input
                               type="date"
                               disabled={disabled}
                               value={row.transactionDate ?? ''}
-                              className="w-36 rounded border border-slate-300 px-2 py-1 text-xs disabled:bg-slate-50"
+                              className="w-36 rounded border border-input bg-surface px-2 py-1 text-xs text-foreground disabled:bg-muted"
                               onChange={e => updateRow(i, { transactionDate: e.target.value || null })}
                             />
                           </td>
@@ -336,7 +336,7 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
                               disabled={disabled}
                               value={row.description}
                               maxLength={255}
-                              className="w-44 rounded border border-slate-300 px-2 py-1 text-xs disabled:bg-slate-50"
+                              className="w-44 rounded border border-input bg-surface px-2 py-1 text-xs text-foreground disabled:bg-muted"
                               onChange={e => updateRow(i, { description: e.target.value })}
                             />
                           </td>
@@ -344,7 +344,7 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
                             <select
                               disabled={disabled}
                               value={row.classificationId}
-                              className="w-44 rounded border border-slate-300 px-2 py-1 text-xs disabled:bg-slate-50"
+                              className="w-44 rounded border border-input bg-surface px-2 py-1 text-xs text-foreground disabled:bg-muted"
                               onChange={e => updateRow(i, { classificationId: e.target.value })}
                             >
                               <option value="">Selecione…</option>
@@ -362,7 +362,7 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
                               inputMode="decimal"
                               placeholder="0.00"
                               value={row.valueStr}
-                              className="w-28 rounded border border-slate-300 px-2 py-1 text-xs disabled:bg-slate-50"
+                              className="w-28 rounded border border-input bg-surface px-2 py-1 text-xs text-foreground disabled:bg-muted"
                               onChange={e => updateRow(i, { valueStr: e.target.value })}
                             />
                           </td>
@@ -377,7 +377,7 @@ export function CsvImportModal({ classes, onClose, onImported }: Props) {
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-2 border-t border-slate-200 px-6 py-4">
+        <div className="flex justify-end gap-2 border-t border-border px-6 py-4">
           {phase === 'done' ? (
             <button
               className={btnPrimary}

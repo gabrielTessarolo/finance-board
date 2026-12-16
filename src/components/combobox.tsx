@@ -109,7 +109,7 @@ export function Combobox({
         <button
           type="button"
           onClick={() => select(null)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-subtle-foreground hover:text-foreground"
           aria-label="Limpar seleção"
           tabIndex={-1}
         >
@@ -120,10 +120,10 @@ export function Combobox({
         <ul
           id={listboxId}
           role="listbox"
-          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-border bg-surface-elevated py-1 shadow-lg"
         >
           {filtered.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-slate-500">{emptyLabel}</li>
+            <li className="px-3 py-2 text-sm text-subtle-foreground">{emptyLabel}</li>
           ) : (
             filtered.map((opt, i) => (
               <li
@@ -131,8 +131,8 @@ export function Combobox({
                 role="option"
                 aria-selected={opt.value === value}
                 className={`cursor-pointer px-3 py-2 text-sm ${
-                  i === effectiveHighlight ? 'bg-emerald-50 text-emerald-900' : 'text-slate-900'
-                } hover:bg-emerald-50`}
+                  i === effectiveHighlight ? 'bg-primary-soft text-primary-soft-foreground' : 'text-foreground'
+                } hover:bg-primary-soft hover:text-primary-soft-foreground`}
                 onMouseDown={(e) => {
                   e.preventDefault();
                   select(opt);

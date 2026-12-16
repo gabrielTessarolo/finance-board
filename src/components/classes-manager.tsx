@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client/api';
 import { CLASS_TYPE_LABELS } from '@/lib/format';
+import { Tags } from 'lucide-react';
 import { CLASS_TYPES, type ClassType, type ItemClassDto } from '@/lib/types';
 import { btnLink, btnLinkDanger, btnPrimary, btnSecondary, ErrorBox, Field, inputCls, Modal, PageHeader } from './ui';
 
@@ -51,7 +52,7 @@ function ClassForm({ item, onSaved, onClose }: { item?: ItemClassDto; onSaved: (
             ))}
           </select>
         </Field>
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+        <label className="flex items-center gap-2 text-sm text-foreground">
           <input type="checkbox" checked={isReceipt} onChange={(e) => setIsReceipt(e.target.checked)} />
           Conta como receita (soma no saldo)
         </label>
@@ -106,6 +107,7 @@ export function ClassesManager() {
     <>
       <PageHeader
         title="Classes"
+        icon={<Tags className="h-6 w-6" />}
         action={
           <button className={btnPrimary} onClick={() => setForm({})}>
             + Nova classe
@@ -113,7 +115,7 @@ export function ClassesManager() {
         }
       />
       <ErrorBox message={error} />
-      {loading && <p className="text-slate-500">Carregando…</p>}
+      {loading && <p className="text-subtle-foreground">Carregando…</p>}
 
       <div className="mt-4 space-y-6">
         {CLASS_TYPES.map((type) => {
@@ -121,17 +123,17 @@ export function ClassesManager() {
           if (group.length === 0) return null;
           return (
             <section key={type}>
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{CLASS_TYPE_LABELS[type]}</h2>
-              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-subtle-foreground">{CLASS_TYPE_LABELS[type]}</h2>
+              <ul className="divide-y divide-border rounded-xl border border-border bg-surface shadow-sm">
                 {group.map((c) => (
-                  <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm text-foreground">
                     <div className="flex items-center gap-2">
                       <span>{c.name}</span>
                       {c.isDefault && (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">Padrão</span>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-subtle-foreground">Padrão</span>
                       )}
                       {c.isReceipt && (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">Receita</span>
+                        <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary-soft-foreground">Receita</span>
                       )}
                     </div>
                     {!c.isDefault && (
@@ -139,7 +141,7 @@ export function ClassesManager() {
                         <button className={btnLink} onClick={() => setForm({ item: c })}>
                           Editar
                         </button>
-                        <span className="mx-2 text-slate-300">|</span>
+                        <span className="mx-2 text-border-strong">|</span>
                         <button className={btnLinkDanger} onClick={() => remove(c)}>
                           Excluir
                         </button>

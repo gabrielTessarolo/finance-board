@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { Nav } from '@/components/nav';
+import { Sidebar } from '@/components/sidebar';
 import { fetchProfile } from '@/lib/api/handlers/common';
 import { createSessionClient } from '@/lib/supabase/clients';
 import { ApiError } from '@/lib/api/errors';
@@ -20,9 +20,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <>
-      <Nav name={profile.name} isAdmin={profile.role === 'admin'} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
-    </>
+    <div className="flex min-h-dvh flex-col lg:flex-row">
+      <Sidebar name={profile.name} isAdmin={profile.role === 'admin'} />
+      <main className="flex-1 px-4 py-6 transition-[padding] duration-200 lg:py-8 lg:pr-8 lg:pl-[calc(var(--sidebar-width,15rem)+2rem)]">
+        <div className="mx-auto w-full max-w-5xl">{children}</div>
+      </main>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 # CONVENTIONS
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-15 (sidebar + dark mode)_
 
 ## Folder Structure
 - Páginas e layouts (Next.js App Router): `src/app/` com route groups
@@ -42,8 +42,9 @@ _Last updated: 2026-12-15_
 - Componentes utilitários reaproveitados ficam em `src/components/ui.tsx` como exports nomeados (`PageHeader`, `Field`, `Modal`, `Spinner`, `LoadingOverlay`, `ErrorBox`, `btnPrimary`, `btnSecondary`, `inputCls`).
 - Modais via `<Modal title onClose>` de `ui.tsx` (Escape fecha, click fora fecha).
 - Loading states:
-  - Primeira carga de dados: skeleton (`animate-pulse rounded-xl bg-slate-100`)
+  - Primeira carga de dados: skeleton (`animate-pulse rounded-xl bg-muted`)
   - Refresh sobre dados existentes: `<LoadingOverlay label="..." />` em container `relative`, conteúdo com `opacity-60 pointer-events-none`
+- `PageHeader` aceita prop `icon` (lucide-react). Toda página deve passar um ícone correspondente ao módulo (ex.: `<LayoutDashboard className="h-6 w-6" />`).
 
 ## Data Fetching
 - **Sem TanStack Query, sem Axios, sem SWR**. Chamada cliente → API via `api()` de `src/lib/client/api.ts` (fetch cru).
@@ -104,10 +105,33 @@ _Last updated: 2026-12-15_
 
 ## Styling
 - **TailwindCSS v4** (PostCSS plugin, sem CLI). Classes utilitárias inline, zero CSS modules.
-- Paleta de acento: `emerald` para ações positivas, `red` para erros/despesas, `slate` para neutros.
+- **Tokens semânticos** definidos em `src/app/globals.css` — nunca usar paletas Tailwind cruas (`bg-white`, `text-slate-900`, `border-emerald-200`, etc). Em vez disso, sempre usar:
+  - Superfícies: `bg-background` (página), `bg-surface` (cards), `bg-surface-elevated` (modais/sidebar/popovers), `bg-muted` (áreas secundárias)
+  - Texto: `text-foreground` (principal), `text-muted-foreground` (secundário), `text-subtle-foreground` (hint/placeholder)
+  - Bordas: `border-border`, `border-border-strong`, `border-input` (inputs); separadores: `divide-border`
+  - Acento: `text-primary`, `bg-primary`, `bg-primary-hover`, `text-primary-foreground`, `bg-primary-soft`, `text-primary-soft-foreground`
+  - Estados: `text-success`/`bg-success-soft`, `text-danger`/`bg-danger-soft`/`border-danger-border`, `text-warning-soft-foreground`/`bg-warning-soft`, `text-info`/`bg-info-soft`
+  - Overlay de modal: `bg-overlay`, foco: `focus:ring-ring`
+- **Dark mode** via `next-themes` com `attribute="class"` (toggle adiciona `.dark` em `<html>`). As variáveis em `:root` e `.dark` já cobrem claro/escuro — ao usar tokens, não precisa de `dark:` nas classes.
+- **Tema inicial** = `system` (segue preferência do OS). O toggle fica na sidebar e cicla `system → claro → escuro → system`.
+- **Ícones**: `lucide-react` (ex.: `import { LayoutDashboard } from 'lucide-react'`). Tamanho padrão `h-5 w-5` (sidebar/botões), `h-6 w-6` (`PageHeader`).
 - Botões base em `src/components/ui.tsx`: `btnPrimary`, `btnSecondary`, `btnLink`, `btnLinkDanger`.
 - Cantos arredondados padrão: `rounded-xl` (cards), `rounded-2xl` (cards de gráfico modernos), `rounded-lg` (inputs/botões).
+- **Recharts**: cores de série continuam como hex (são "cores de dado", não UI). Para eixos/grid/tooltip, ler `resolvedTheme` do `useTheme()` e escolher valores por tema (ver `overview-dashboard.tsx` — vars `axisColor`, `gridColor`, `cursorFill`). Tooltip custom usa `style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border)', ... }}`.
 - Para gráfico empilhado com topo arredondado só no segmento mais alto: usar `makeStackedBarShape(name, stackOrder)` do dashboard como referência (shape custom detecta o topo via payload).
+
+## Layout & Navegação
+- Navegação principal via `<Sidebar>` em `src/components/sidebar.tsx` (flutuante, cantos arredondados). Substitui a antiga topbar.
+- Desktop: largura `15rem` expandida ↔ `5rem` colapsada. Estado persistido em `localStorage` (`fb.sidebar.collapsed`) e sincronizado em `--sidebar-width` em `document.documentElement`. O `main` do `(app)/layout.tsx` usa `lg:pl-[calc(var(--sidebar-width,15rem)+2rem)]`.
+- Mobile: top bar com botão de menu + drawer com overlay. Links fecham o drawer no `onClick`.
+- Adicionar módulo novo = adicionar entrada em `items` no `Sidebar` (com ícone lucide).
+
+## Client-side state patterns
+- **Nada de `setState` dentro de `useEffect`** (lint `react-hooks/set-state-in-effect` em React 19 reclama). Em vez disso:
+  - Sincronizar com storage externo (localStorage, matchMedia, etc): usar `useSyncExternalStore` com um "store" módulo-scopo (ver `collapsedStore` em `sidebar.tsx`).
+  - Fechar estado em resposta a navegação (ex.: fechar drawer ao mudar de rota): usar `onClick` no `<Link>`, não `useEffect([pathname])`.
+  - "Já montou?" para evitar hydration mismatch: usar `useSyncExternalStore` com `getServerSnapshot` que retorna o estado inicial do servidor (ver `mountedStore` em `sidebar.tsx`).
+- `useEffect` continua válido para efeitos colaterais que não chamam `setState` (ex.: atualizar CSS var em `document.documentElement`).
 
 ## Testing (Vitest)
 - Arquivos `<nome>.test.ts` colocados **ao lado** do código testado (não em `__tests__/`).

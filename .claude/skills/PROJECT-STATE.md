@@ -1,5 +1,5 @@
 # PROJECT-STATE
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-15 (sidebar + dark mode)_
 
 ## Overview
 **FinanceBoard** — app pessoal de controle financeiro. Usuário registra receitas/despesas classificadas e acompanha via dashboard mensal. Multi-tenant por conta Supabase, com RLS por usuário. Bot do Telegram permite registrar transações e consultar gastos sem abrir a UI.
@@ -12,13 +12,15 @@ _Last updated: 2026-12-15_
 - **Zod 4** — validação de schema de API, com mensagens em pt-BR
 - **Recharts 3** — gráficos (bar, line) no dashboard
 - **Vitest 5** — testes unitários co-localizados (`*.test.ts`)
+- **next-themes** — toggle de tema (light/dark/system) com SSR-safe e anti-flash
+- **lucide-react** — ícones (usados na sidebar e nos `PageHeader`)
 - **Sem** TanStack Query, sem Axios, sem Zustand/Redux, sem shadcn/ui, sem React Router (é Next)
 
 ## Entry Points
 | Path | Papel |
 |------|-------|
-| `src/app/layout.tsx` | Root layout; fonte Geist; metadata pt-BR |
-| `src/app/(app)/layout.tsx` | Layout autenticado; busca perfil, renderiza `Nav` |
+| `src/app/layout.tsx` | Root layout; fonte Geist; metadata pt-BR; envolve em `<ThemeProvider>` |
+| `src/app/(app)/layout.tsx` | Layout autenticado; busca perfil, renderiza `Sidebar` flutuante; `main` com `pl-[calc(var(--sidebar-width)+2rem)]` |
 | `src/proxy.ts` | Proxy (middleware Next 16) — renova sessão, redirect `/login` |
 | `src/app/login/page.tsx` | Login |
 | `src/app/(app)/page.tsx` | Dashboard (home) |
@@ -74,10 +76,11 @@ _Last updated: 2026-12-15_
 | `users-manager.tsx` | CRUD de usuários (admin) |
 | `csv-import-modal.tsx` | Importação de CSV |
 | `telegram-settings.tsx` | Pareamento com bot Telegram |
-| `nav.tsx` | Topbar de navegação |
+| `sidebar.tsx` | Sidebar flutuante expansível (desktop) + drawer (mobile); inclui `ThemeToggle` interno. Persiste `collapsed` em `localStorage` via `useSyncExternalStore`. Sincroniza `--sidebar-width` em `document.documentElement` |
+| `theme-provider.tsx` | Wrapper `next-themes` com `attribute="class"`, `defaultTheme="system"`, `enableSystem`, `disableTransitionOnChange` |
 | `month-range-picker.tsx` | **Reutilizável** — seletor de período (dois `input[type=month]`, validação) |
 | `combobox.tsx` | **Reutilizável** — dropdown com typeahead e teclado |
-| `ui.tsx` | Primitivos: `PageHeader`, `Field`, `Modal`, `ErrorBox`, `Spinner`, `LoadingOverlay`, classes `btnPrimary`, `btnSecondary`, `btnLink`, `btnLinkDanger`, `inputCls` |
+| `ui.tsx` | Primitivos: `PageHeader` (prop `icon`), `Field`, `Modal`, `ErrorBox`, `Spinner`, `LoadingOverlay`, classes `btnPrimary`, `btnSecondary`, `btnLink`, `btnLinkDanger`, `inputCls`. Todos usam tokens semânticos (`bg-surface`, `text-foreground`, `border-border`, `text-primary`…) |
 
 ## Lib
 
@@ -151,6 +154,8 @@ _Last updated: 2026-12-15_
 | `@supabase/supabase-js` | Cliente JS padrão (bearer, service) |
 | `recharts` | Gráficos do dashboard |
 | `zod` | Validação de schemas da API, locale pt-BR |
+| `next-themes` | Toggle de tema (light/dark/system) sem flash; usado no `ThemeProvider` do root layout |
+| `lucide-react` | Ícones da sidebar e `PageHeader` |
 
 ## Variáveis de ambiente
 | Nome | Onde |
